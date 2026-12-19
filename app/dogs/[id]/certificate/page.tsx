@@ -161,7 +161,7 @@ function CertificateContent() {
               <p>발급구분: 온라인 열람 · 기념용</p>
             </div>
             <div className="text-right text-xs text-gray-600">
-              <p>반려동물 가상 행정포털</p>
+              <p>반려동물 행정포털</p>
               <p className="font-mono">{issuedDate}</p>
             </div>
           </div>
@@ -348,21 +348,71 @@ function CertificateContent() {
           )}
         </div>
 
-        {/* 공통 하단 직인 & 비공식 고지 */}
+       {/* 공통 하단 직인 & 비공식 고지 */}
         <div className="mt-12 pt-6 border-t border-gray-300">
-          <div className="flex items-center justify-center gap-4 mb-6">
+          <div className="flex items-center justify-center gap-5 mb-6">
             <div className="text-center">
               <p className="text-sm font-semibold mb-1">{issuedDate}</p>
-              <p className="text-xl font-bold tracking-[0.2em]">반려동물 가상 행정포털장</p>
+              <p className="text-xl font-bold tracking-[0.15em]">
+                반려동물 행정포털장 <span className="ml-2 tracking-[0.35em]">정현조</span>
+              </p>
             </div>
-            <div className="w-16 h-16 rounded-full border-4 border-red-600 text-red-600 flex flex-col items-center justify-center text-[10px] font-extrabold leading-tight rotate-[-8deg] shrink-0">
-              <span>가상행정</span>
-              <span>포털직인</span>
+            {/* 정통 관인 스타일 정사각형 도장 (SVG) */}
+            <div className="w-[72px] h-[72px] shrink-0 rotate-[-3deg] opacity-90">
+              <svg viewBox="0 0 100 100" className="w-full h-full">
+                {/* 바깥 굵은 테두리 */}
+                <rect
+                  x="4"
+                  y="4"
+                  width="92"
+                  height="92"
+                  rx="6"
+                  fill="none"
+                  stroke="#c81e1e"
+                  strokeWidth="6"
+                />
+                {/* 안쪽 얇은 테두리 */}
+                <rect
+                  x="11"
+                  y="11"
+                  width="78"
+                  height="78"
+                  rx="3"
+                  fill="none"
+                  stroke="#c81e1e"
+                  strokeWidth="1.5"
+                />
+                {/* 한자 직인 (정현조 지인 / 印) */}
+                <text
+                  x="50"
+                  y="46"
+                  textAnchor="middle"
+                  fill="#c81e1e"
+                  fontSize="24"
+                  fontWeight="900"
+                  fontFamily="'Noto Serif KR', 'Batang', 'MingLiU', serif"
+                  letterSpacing="2"
+                >
+                  行政
+                </text>
+                <text
+                  x="50"
+                  y="78"
+                  textAnchor="middle"
+                  fill="#c81e1e"
+                  fontSize="28"
+                  fontWeight="900"
+                  fontFamily="'Noto Serif KR', 'Batang', 'MingLiU', serif"
+                  letterSpacing="2"
+                >
+                  之印
+                </text>
+              </svg>
             </div>
           </div>
 
           <p className="text-center text-[11px] text-gray-500">
-            ※ 본 문서는 반려가족 커뮤니티 및 기념용 가상 행정포털에서 발급된 비공식 문서이며, 어떠한 법적·행정적 효력도 없습니다.
+            ※ 본 문서는 반려가족 커뮤니티 및 기념용 포털에서 발급된 비공식 문서이며, 어떠한 법적·행정적 효력도 없습니다.
           </p>
         </div>
       </div>
