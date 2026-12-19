@@ -31,6 +31,7 @@ function EditDogContent() {
     owner_name: '',
     status: 'alive',
     photo_url: '',
+    pedigree_code: '',
     father_id: '',
     mother_id: '',
     father_name_temp: '',
@@ -65,6 +66,7 @@ function EditDogContent() {
         owner_name: currentDog.owner_name || '',
         status: currentDog.status || 'alive',
         photo_url: currentDog.photo_url || '',
+        pedigree_code: currentDog.pedigree_code || '',
         father_id: currentDog.father_id || '',
         mother_id: currentDog.mother_id || '',
         father_name_temp: currentDog.father_name_temp || '',
@@ -76,7 +78,6 @@ function EditDogContent() {
     loadData();
   }, [id, router]);
 
-  // 프로필 사진 업로드 -> Supabase Storage(pet-photos)
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -126,6 +127,7 @@ function EditDogContent() {
           owner_name: form.owner_name.trim() || null,
           status: form.status,
           photo_url: form.photo_url || null,
+          pedigree_code: form.pedigree_code.trim() || null,
           father_id: form.father_id || null,
           mother_id: form.mother_id || null,
           father_name_temp: form.father_id ? null : form.father_name_temp.trim() || null,
@@ -181,7 +183,6 @@ function EditDogContent() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* 프로필 사진 업로드 */}
             <div className="flex items-center gap-4 p-4 bg-gray-50 border border-gray-200 rounded-lg">
               <div className="w-20 h-20 rounded-lg bg-gray-200 overflow-hidden flex items-center justify-center shrink-0">
                 {form.photo_url ? (
@@ -294,6 +295,22 @@ function EditDogContent() {
                 onChange={(e) => setForm({ ...form, owner_name: e.target.value })}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#003675]"
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold mb-1">
+                족보 인증코드 (부모 승인용 비밀번호, 선택)
+              </label>
+              <input
+                type="text"
+                value={form.pedigree_code}
+                onChange={(e) => setForm({ ...form, pedigree_code: e.target.value })}
+                placeholder="예: 1234 또는 영문/숫자 (설정 시 코드가 있어야 부모 연결 가능)"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#003675]"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                다른 사람이 우리 강아지를 무단으로 부모로 등록하지 못하게 막는 코드입니다.
+              </p>
             </div>
 
             <hr className="border-gray-200 my-4" />

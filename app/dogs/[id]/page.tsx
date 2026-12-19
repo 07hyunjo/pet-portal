@@ -15,6 +15,8 @@ interface Dog {
   is_neutered: boolean;
   birth_date: string | null;
   owner_name: string | null;
+  photo_url?: string | null;
+  pedigree_code?: string | null;
   father_id: string | null;
   mother_id: string | null;
   father_name_temp: string | null;
@@ -61,6 +63,8 @@ function DogDetailContent() {
           .eq('id', currentDog.father_id)
           .single();
         if (data) setFather(data);
+      } else {
+        setFather(null);
       }
 
       if (currentDog.mother_id) {
@@ -70,9 +74,11 @@ function DogDetailContent() {
           .eq('id', currentDog.mother_id)
           .single();
         if (data) setMother(data);
+      } else {
+        setMother(null);
       }
 
-     const { data: kids } = await supabase
+      const { data: kids } = await supabase
         .from('dogs')
         .select('*')
         .or(`father_id.eq.${currentDog.id},mother_id.eq.${currentDog.id}`)
@@ -102,13 +108,16 @@ function DogDetailContent() {
     fetchFamily();
   }, [id]);
 
-  // 카톡 공유용 가족 초대 링크 복사 함수
+  // 카톡 공유용 가족 초대 링크 복사 함수 (인증코드 자동 포함)
   const copyInviteLink = async (role: 'father' | 'mother') => {
     if (!dog) return;
     const baseUrl = window.location.origin;
-    const inviteUrl = `${baseUrl}/register?${role}=${dog.id}`;
+    const codeQuery = dog.pedigree_code
+      ? `&code=${encodeURIComponent(dog.pedigree_code)}`
+      : '';
+    const inviteUrl = `${baseUrl}/register?${role}=${dog.id}${codeQuery}`;
     const roleLabel = role === 'father' ? '부견(아빠)' : '모견(엄마)';
-    const message = `[반려동물 행정포털] ${dog.name}(${dog.id})의 자녀 출생신고 초대장\n아래 링크로 등록하면 ${roleLabel}가 자동으로 연결됩니다!\n${inviteUrl}`;
+    const message = `[반려동물 행정포털] ${dog.name}(${dog.id})의 자녀 출생신고 초대장\n아래 링크로 등록하면 ${roleLabel}가 자동으로 인증·연결됩니다!\n${inviteUrl}`;
 
     try {
       await navigator.clipboard.writeText(message);
@@ -143,18 +152,19 @@ function DogDetailContent() {
       <header className="bg-[#003675] text-white shadow-md">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-lg tracking-tight">
-            <span className="bg-white text-[#003675] text-xs px-2 py-0.5 rounded font-extrabold">가상행정</span>
+            <span className="bg-white text-[#003675] text-xs px-2 py-0.5 rounded font-extrabold">행정</span>
             반려동물 등록포털
           </Link>
           <nav className="flex gap-6 text-sm font-medium">
             <Link href="/register" className="hover:underline">출생신고</Link>
             <Link href="/dogs" className="hover:underline">주민등록 명부</Link>
+            <Link href="/memorial" className="hover:underline">별빛언덕</Link>
           </nav>
         </div>
       </header>
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center justify-between">
           <Link href="/dogs" className="text-sm text-[#003675] hover:underline font-medium">
             ← 목록으로 돌아가기
           </Link>
@@ -178,10 +188,19 @@ function DogDetailContent() {
         </div>
 
         <section className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-gray-100">
-            <div>
-              <span className="text-xs font-semibold text-[#003675]">반려견 주민등록표</span>
-              <h1 className="text-3xl font-bold text-gray-900 mt-1">{dog.name}</h1>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100">
+            <div className="flex items-center gap-4">
+              {dog.photo_url && (
+                <img
+                  src={dog.photo_url}
+                  alt={dog.name}
+                  className="w-16 h-16 rounded-xl object-cover border border-gray-200"
+                />
+              )}
+              <div>
+                <span className="text-xs font-semibold text-[#003675]">반려견 주민등록표</span>
+                <h1 className="text-3xl font-bold text-gray-900 mt-1">{dog.name}</h1>
+              </div>
             </div>
             <span
               className={`text-xs px-3 py-1 rounded-full font-semibold ${
@@ -218,6 +237,12 @@ function DogDetailContent() {
             <div>
               <p className="text-gray-500 text-xs mb-1">보호자 (닉네임)</p>
               <p className="font-semibold">{dog.owner_name || '미기재'}</p>
+            </div>
+            <div>
+              <p className="text-gray-500 text-xs mb-1">족보 보호 상태</p>
+              <p className="font-semibold">
+                {dog.pedigree_code ? '인증코드 설정됨' : '미설정 (누구나 연결 가능)'}
+              </p>
             </div>
           </div>
         </section>
@@ -336,25 +361,24 @@ function DogDetailContent() {
             </p>
             <p className="text-xs text-gray-600 mb-4">
               지인이나 브리더에게 아래 링크를 보내면 {dog.name}이(가) 부모로 자동 선택된 상태로 출생신고가 열립니다.
+              {dog.pedigree_code ? ' (인증코드 자동 포함)' : ''}
             </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => copyInviteLink(dog.gender === '암컷' ? 'mother' : 'father')}
-                className="bg-[#003675] hover:bg-[#002857] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition cursor-pointer"
-              >
-                {copied
-                  ? '초대 링크가 복사되었습니다!'
-                  : `${dog.name}을(를) ${dog.gender === '암컷' ? '모견' : '부견'}으로 연결하는 링크 복사`}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => copyInviteLink(dog.gender === '암컷' ? 'mother' : 'father')}
+              className="bg-[#003675] hover:bg-[#002857] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition cursor-pointer"
+            >
+              {copied
+                ? '초대 링크가 복사되었습니다!'
+                : `${dog.name}을(를) ${dog.gender === '암컷' ? '모견' : '부견'}으로 연결하는 링크 복사`}
+            </button>
           </div>
         </section>
       </main>
 
       <footer className="bg-white border-t border-gray-200 py-6 mt-auto">
         <div className="max-w-5xl mx-auto px-4 text-center text-xs text-gray-500">
-          본 서비스는 반려가족 커뮤니티 및 기념용 가상 행정포털이며, 법적 효력이 없습니다.
+          본 서비스는 반려가족 커뮤니티 및 기념용 포털이며, 법적 효력이 없습니다.
         </div>
       </footer>
     </div>
