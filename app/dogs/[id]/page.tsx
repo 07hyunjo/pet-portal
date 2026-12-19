@@ -63,8 +63,6 @@ function DogDetailContent() {
           .eq('id', currentDog.father_id)
           .single();
         if (data) setFather(data);
-      } else {
-        setFather(null);
       }
 
       if (currentDog.mother_id) {
@@ -74,8 +72,6 @@ function DogDetailContent() {
           .eq('id', currentDog.mother_id)
           .single();
         if (data) setMother(data);
-      } else {
-        setMother(null);
       }
 
       const { data: kids } = await supabase
@@ -85,7 +81,7 @@ function DogDetailContent() {
         .order('birth_date', { ascending: true });
       if (kids) setChildren(kids);
 
-      // 같은 부견(father_id) 또는 모견(mother_id)을 가진 형제·자매 자동 매칭
+      // 같은 부견 또는 모견을 가진 형제·자매 자동 매칭
       const parentConditions: string[] = [];
       if (currentDog.father_id) parentConditions.push(`father_id.eq.${currentDog.father_id}`);
       if (currentDog.mother_id) parentConditions.push(`mother_id.eq.${currentDog.mother_id}`);
@@ -108,7 +104,7 @@ function DogDetailContent() {
     fetchFamily();
   }, [id]);
 
-  // 카톡 공유용 가족 초대 링크 복사 함수 (인증코드 자동 포함)
+  // 카톡 공유용 가족 초대 링크 복사 (인증코드 자동 포함)
   const copyInviteLink = async (role: 'father' | 'mother') => {
     if (!dog) return;
     const baseUrl = window.location.origin;
@@ -164,7 +160,7 @@ function DogDetailContent() {
       </header>
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <Link href="/dogs" className="text-sm text-[#003675] hover:underline font-medium">
             ← 목록으로 돌아가기
           </Link>
@@ -194,12 +190,12 @@ function DogDetailContent() {
                 <img
                   src={dog.photo_url}
                   alt={dog.name}
-                  className="w-16 h-16 rounded-xl object-cover border border-gray-200"
+                  className="w-16 h-16 rounded-full object-cover border border-gray-200"
                 />
               )}
               <div>
                 <span className="text-xs font-semibold text-[#003675]">반려견 주민등록표</span>
-                <h1 className="text-3xl font-bold text-gray-900 mt-1">{dog.name}</h1>
+                <h1 className="text-3xl font-bold text-gray-900 mt-0.5">{dog.name}</h1>
               </div>
             </div>
             <span
@@ -237,12 +233,6 @@ function DogDetailContent() {
             <div>
               <p className="text-gray-500 text-xs mb-1">보호자 (닉네임)</p>
               <p className="font-semibold">{dog.owner_name || '미기재'}</p>
-            </div>
-            <div>
-              <p className="text-gray-500 text-xs mb-1">족보 보호 상태</p>
-              <p className="font-semibold">
-                {dog.pedigree_code ? '인증코드 설정됨' : '미설정 (누구나 연결 가능)'}
-              </p>
             </div>
           </div>
         </section>
@@ -361,17 +351,18 @@ function DogDetailContent() {
             </p>
             <p className="text-xs text-gray-600 mb-4">
               지인이나 브리더에게 아래 링크를 보내면 {dog.name}이(가) 부모로 자동 선택된 상태로 출생신고가 열립니다.
-              {dog.pedigree_code ? ' (인증코드 자동 포함)' : ''}
             </p>
-            <button
-              type="button"
-              onClick={() => copyInviteLink(dog.gender === '암컷' ? 'mother' : 'father')}
-              className="bg-[#003675] hover:bg-[#002857] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition cursor-pointer"
-            >
-              {copied
-                ? '초대 링크가 복사되었습니다!'
-                : `${dog.name}을(를) ${dog.gender === '암컷' ? '모견' : '부견'}으로 연결하는 링크 복사`}
-            </button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => copyInviteLink(dog.gender === '암컷' ? 'mother' : 'father')}
+                className="bg-[#003675] hover:bg-[#002857] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition cursor-pointer"
+              >
+                {copied
+                  ? '초대 링크가 복사되었습니다!'
+                  : `${dog.name}을(를) ${dog.gender === '암컷' ? '모견' : '부견'}으로 연결하는 링크 복사`}
+              </button>
+            </div>
           </div>
         </section>
       </main>
