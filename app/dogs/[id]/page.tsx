@@ -122,7 +122,13 @@ function DogDetailContent() {
           <Link href="/dogs" className="text-sm text-[#003675] hover:underline font-medium">
             ← 목록으로 돌아가기
           </Link>
-          <div className="flex items-center gap-2">
+         <div className="flex items-center gap-2">
+            <Link
+              href={`/dogs/${dog.id}/certificate`}
+              className="text-xs font-semibold bg-[#003675] hover:bg-[#002857] text-white px-3 py-1.5 rounded-lg transition"
+            >
+              증명서 발급
+            </Link>
             <Link
               href={`/dogs/${dog.id}/edit`}
               className="text-xs font-semibold bg-white border border-gray-300 hover:border-[#003675] text-gray-700 hover:text-[#003675] px-3 py-1.5 rounded-lg transition"
