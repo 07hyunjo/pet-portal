@@ -103,7 +103,6 @@ function CertificateContent() {
 
   return (
     <div className="min-h-screen bg-gray-100 text-gray-900 pb-16 print:bg-white print:pb-0">
-      {/* 상단 컨트롤 바 (인쇄 시 숨김) */}
       <div className="bg-[#003675] text-white shadow-md print:hidden">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href={`/dogs/${dog.id}`} className="text-sm font-medium hover:underline">
@@ -118,7 +117,6 @@ function CertificateContent() {
         </div>
       </div>
 
-      {/* 문서 종류 선택 탭 (인쇄 시 숨김) */}
       <div className="max-w-[210mm] mx-auto px-4 pt-6 pb-4 flex flex-wrap gap-2 print:hidden">
         <button
           onClick={() => setDocType('resident')}
@@ -164,10 +162,8 @@ function CertificateContent() {
         )}
       </div>
 
-      {/* A4 용지 영역 */}
       <div className="max-w-[210mm] min-h-[270mm] mx-auto bg-white shadow-lg border border-gray-300 p-10 md:p-14 flex flex-col justify-between print:shadow-none print:border-0 print:p-8 print:m-0">
         <div>
-          {/* 공통 상단 문서 헤더 */}
           <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-8">
             <div className="text-xs text-gray-600 space-y-0.5">
               <p>발급번호: {dog.id}-{today.getFullYear()}</p>
@@ -179,7 +175,6 @@ function CertificateContent() {
             </div>
           </div>
 
-          {/* 1. 반려견 기본등록표 */}
           {docType === 'resident' && (
             <div>
               <h1 className="text-3xl font-bold text-center tracking-[0.25em] mb-8">
@@ -243,7 +238,6 @@ function CertificateContent() {
             </div>
           )}
 
-          {/* 2. 가족관계증명서 */}
           {docType === 'family' && (
             <div>
               <h1 className="text-3xl font-bold text-center tracking-[0.25em] mb-10">
@@ -323,7 +317,6 @@ function CertificateContent() {
             </div>
           )}
 
-          {/* 3. 출생확인서 (기념용) */}
           {docType === 'birth' && (
             <div className="border-4 border-double border-[#003675] p-8 md:p-10 text-center">
               <p className="text-xs font-bold tracking-[0.3em] text-[#003675] mb-2">
@@ -376,8 +369,132 @@ function CertificateContent() {
             </div>
           )}
 
-          {/* 4. 별빛언덕 영구보존 확인서 (memorial 상태일 때만) */}
           {docType === 'memorial' && (
             <div className="border-4 border-double border-slate-700 p-8 md:p-10 text-center bg-slate-50/60">
               <p className="text-xs font-bold tracking-[0.3em] text-slate-600 mb-2">
-                STARLIGHT HILL MEMORIAL
+                STARLIGHT HILL MEMORIAL CERTIFICATE
+              </p>
+              <h1 className="text-3xl font-bold tracking-[0.2em] text-slate-900 mb-8">
+                영구보존 확인서
+              </h1>
+
+              {dog.photo_url && (
+                <div className="flex justify-center mb-6">
+                  <div className="w-32 h-32 rounded-full border-4 border-amber-400/70 overflow-hidden shadow-sm">
+                    <img src={dog.photo_url} alt={dog.name} className="w-full h-full object-cover" />
+                  </div>
+                </div>
+              )}
+
+              <div className="max-w-md mx-auto space-y-3 text-left text-sm border-y border-slate-300 py-5 mb-8">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">성명</span>
+                  <span className="font-bold text-lg text-slate-900">{dog.name}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">견종 / 성별</span>
+                  <span className="font-semibold">{dog.breed} / {dog.gender || '미상'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">생년월일</span>
+                  <span className="font-semibold">{dog.birth_date || '미기재'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">보호자</span>
+                  <span className="font-semibold">{dog.owner_name || '미기재'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">등록번호</span>
+                  <span className="font-mono font-bold text-slate-800">{dog.id}</span>
+                </div>
+              </div>
+
+              <p className="text-base leading-loose text-slate-800">
+                위 반려견은 함께한 모든 날의 따뜻한 추억을 남기고<br />
+                별빛언덕의 빛나는 별로 영구 보존되었으며,<br />
+                가족의 마음속에 오래도록 기억될 것을 확인합니다.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-12 pt-6 border-t border-gray-300">
+          <div className="flex items-center justify-center gap-5 mb-6">
+            <div className="text-center">
+              <p className="text-sm font-semibold mb-1">{issuedDate}</p>
+              <p className="text-xl font-bold tracking-[0.15em]">
+                반려동물 행정포털장 <span className="ml-2 tracking-[0.35em]">정현조</span>
+              </p>
+            </div>
+            <div className="w-[72px] h-[72px] shrink-0 rotate-[-3deg] opacity-90">
+              <svg viewBox="0 0 100 100" className="w-full h-full">
+                <rect
+                  x="4"
+                  y="4"
+                  width="92"
+                  height="92"
+                  rx="6"
+                  fill="none"
+                  stroke="#c81e1e"
+                  strokeWidth="6"
+                />
+                <rect
+                  x="11"
+                  y="11"
+                  width="78"
+                  height="78"
+                  rx="3"
+                  fill="none"
+                  stroke="#c81e1e"
+                  strokeWidth="1.5"
+                />
+                <text
+                  x="50"
+                  y="46"
+                  textAnchor="middle"
+                  fill="#c81e1e"
+                  fontSize="24"
+                  fontWeight="900"
+                  fontFamily="'Noto Serif KR', 'Batang', 'MingLiU', serif"
+                  letterSpacing="2"
+                >
+                  行政
+                </text>
+                <text
+                  x="50"
+                  y="78"
+                  textAnchor="middle"
+                  fill="#c81e1e"
+                  fontSize="28"
+                  fontWeight="900"
+                  fontFamily="'Noto Serif KR', 'Batang', 'MingLiU', serif"
+                  letterSpacing="2"
+                >
+                  之印
+                </text>
+              </svg>
+            </div>
+          </div>
+
+          <p className="text-center text-[11px] text-gray-500">
+            ※ 본 문서는 반려가족 커뮤니티 및 기념용 포털에서 발급된 비공식 문서이며, 어떠한 법적·행정적 효력도 없습니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function CertificatePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#f5f7fa] flex items-center justify-center text-gray-500 text-sm">
+          증명서를 준비하는 중입니다...
+        </div>
+      }
+    >
+      <CertificateContent />
+    </Suspense>
+  );
+}
