@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { calculateAge } from '@/lib/age';
 
 interface Dog {
   id: string;
@@ -134,7 +135,7 @@ export default function DogsListPage() {
                   </div>
                   <h2 className="text-lg font-bold text-gray-900 mb-1">{dog.name}</h2>
                   <p className="text-sm text-gray-600">
-                    {dog.breed} · {dog.gender || '미상'}
+                    {dog.breed} · {dog.gender || '미상'} · <span className="font-semibold text-[#003675]">{calculateAge(dog.birth_date)}</span>
                   </p>
                 </div>
 

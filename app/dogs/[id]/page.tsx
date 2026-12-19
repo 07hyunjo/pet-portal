@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { calculateAge } from '@/lib/age';
 
 interface Dog {
   id: string;
@@ -155,8 +156,10 @@ function DogDetailContent() {
               </p>
             </div>
             <div>
-              <p className="text-gray-500 text-xs mb-1">생년월일</p>
-              <p className="font-semibold">{dog.birth_date || '미기재'}</p>
+              <p className="text-gray-500 text-xs mb-1">생년월일 (연 나이)</p>
+              <p className="font-semibold">
+                {dog.birth_date || '미기재'} ({calculateAge(dog.birth_date)})
+              </p>
             </div>
             <div>
               <p className="text-gray-500 text-xs mb-1">정부 동물등록번호</p>
