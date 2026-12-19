@@ -18,6 +18,7 @@ function EditDogContent() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [existingDogs, setExistingDogs] = useState<DogOption[]>([]);
 
   const [form, setForm] = useState({
@@ -29,6 +30,7 @@ function EditDogContent() {
     birth_date: '',
     owner_name: '',
     status: 'alive',
+    photo_url: '',
     father_id: '',
     mother_id: '',
     father_name_temp: '',
@@ -62,6 +64,7 @@ function EditDogContent() {
         birth_date: currentDog.birth_date || '',
         owner_name: currentDog.owner_name || '',
         status: currentDog.status || 'alive',
+        photo_url: currentDog.photo_url || '',
         father_id: currentDog.father_id || '',
         mother_id: currentDog.mother_id || '',
         father_name_temp: currentDog.father_name_temp || '',
@@ -72,6 +75,35 @@ function EditDogContent() {
 
     loadData();
   }, [id, router]);
+
+  // 프로필 사진 업로드 -> Supabase Storage(pet-photos)
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const ext = file.name.split('.').pop() || 'jpg';
+      const filePath = `${id}-${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('pet-photos')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) {
+        alert(`사진 업로드 실패: ${uploadError.message}`);
+        return;
+      }
+
+      const { data } = supabase.storage.from('pet-photos').getPublicUrl(filePath);
+      setForm((prev) => ({ ...prev, photo_url: data.publicUrl }));
+    } catch (err: any) {
+      alert(`오류가 발생했습니다: ${err?.message || err}`);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +125,7 @@ function EditDogContent() {
           birth_date: form.birth_date || null,
           owner_name: form.owner_name.trim() || null,
           status: form.status,
+          photo_url: form.photo_url || null,
           father_id: form.father_id || null,
           mother_id: form.mother_id || null,
           father_name_temp: form.father_id ? null : form.father_name_temp.trim() || null,
@@ -124,12 +157,13 @@ function EditDogContent() {
       <header className="bg-[#003675] text-white shadow-md">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-lg tracking-tight">
-            <span className="bg-white text-[#003675] text-xs px-2 py-0.5 rounded font-extrabold">가상행정</span>
+            <span className="bg-white text-[#003675] text-xs px-2 py-0.5 rounded font-extrabold">행정</span>
             반려동물 등록포털
           </Link>
           <nav className="flex gap-6 text-sm font-medium">
             <Link href="/register" className="hover:underline">출생신고</Link>
             <Link href="/dogs" className="hover:underline">주민등록 명부</Link>
+            <Link href="/memorial" className="hover:underline">별빛언덕</Link>
           </nav>
         </div>
       </header>
@@ -147,6 +181,31 @@ function EditDogContent() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* 프로필 사진 업로드 */}
+            <div className="flex items-center gap-4 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+              <div className="w-20 h-20 rounded-lg bg-gray-200 overflow-hidden flex items-center justify-center shrink-0">
+                {form.photo_url ? (
+                  <img src={form.photo_url} alt={form.name} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-xs text-gray-400">사진 없음</span>
+                )}
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-gray-800 mb-1">프로필 사진</p>
+                <p className="text-xs text-gray-500 mb-2">별빛언덕 추모관과 기본등록표에 함께 표시됩니다.</p>
+                <label className="inline-block cursor-pointer bg-white border border-gray-300 hover:border-[#003675] text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                  {uploading ? '업로드 중...' : '사진 선택'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    disabled={uploading}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold mb-1">강아지 이름 *</label>

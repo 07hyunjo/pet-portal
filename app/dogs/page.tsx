@@ -59,9 +59,10 @@ export default function DogsListPage() {
             <span className="bg-white text-[#003675] text-xs px-2 py-0.5 rounded font-extrabold">가상행정</span>
             반려동물 등록포털
           </Link>
-          <nav className="flex gap-6 text-sm font-medium">
+         <nav className="flex gap-6 text-sm font-medium">
             <Link href="/register" className="hover:underline">출생신고</Link>
-            <Link href="/dogs" className="underline">주민등록 명부</Link>
+            <Link href="/dogs" className="hover:underline">주민등록 명부</Link>
+            <Link href="/memorial" className="hover:underline">별빛언덕</Link>
           </nav>
         </div>
       </header>
