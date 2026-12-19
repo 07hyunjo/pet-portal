@@ -15,6 +15,7 @@ interface Dog {
   is_neutered: boolean;
   birth_date: string | null;
   owner_name: string | null;
+  photo_url: string | null;
   father_id: string | null;
   mother_id: string | null;
   father_name_temp: string | null;
@@ -23,7 +24,7 @@ interface Dog {
   created_at: string;
 }
 
-type DocType = 'resident' | 'family' | 'birth';
+type DocType = 'resident' | 'family' | 'birth' | 'memorial';
 
 function CertificateContent() {
   const params = useParams();
@@ -149,6 +150,18 @@ function CertificateContent() {
         >
           출생확인서 (기념용)
         </button>
+        {dog.status === 'memorial' && (
+          <button
+            onClick={() => setDocType('memorial')}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold border transition cursor-pointer ${
+              docType === 'memorial'
+                ? 'bg-[#1e293b] text-amber-300 border-[#1e293b]'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-slate-700'
+            }`}
+          >
+            별빛언덕 영구보존 확인서
+          </button>
+        )}
       </div>
 
       {/* A4 용지 영역 */}
@@ -169,9 +182,17 @@ function CertificateContent() {
           {/* 1. 반려견 기본등록표 */}
           {docType === 'resident' && (
             <div>
-              <h1 className="text-3xl font-bold text-center tracking-[0.25em] mb-10">
+              <h1 className="text-3xl font-bold text-center tracking-[0.25em] mb-8">
                 반려견 기본등록표
               </h1>
+
+              {dog.photo_url && (
+                <div className="flex justify-center mb-6">
+                  <div className="w-28 h-32 border border-gray-400 p-1 bg-white">
+                    <img src={dog.photo_url} alt={dog.name} className="w-full h-full object-cover" />
+                  </div>
+                </div>
+              )}
 
               <table className="w-full border-collapse border border-black text-sm mb-8">
                 <tbody>
@@ -216,8 +237,8 @@ function CertificateContent() {
                 </tbody>
               </table>
 
-              <p className="text-center text-sm leading-relaxed text-gray-700 mt-12">
-                위 반려견은 반려동물 가상 행정포털 주민등록 명부에 위와 같이 등록되어 있음을 확인합니다.
+              <p className="text-center text-sm leading-relaxed text-gray-700 mt-10">
+                위 반려견은 반려동물 행정포털 주민등록 명부에 위와 같이 등록되어 있음을 확인합니다.
               </p>
             </div>
           )}
@@ -308,11 +329,19 @@ function CertificateContent() {
               <p className="text-xs font-bold tracking-[0.3em] text-[#003675] mb-2">
                 BIRTH CERTIFICATE
               </p>
-              <h1 className="text-3xl font-bold tracking-[0.25em] mb-10">
+              <h1 className="text-3xl font-bold tracking-[0.25em] mb-8">
                 출 생 확 인 서
               </h1>
 
-              <div className="max-w-md mx-auto space-y-4 text-left text-sm border-y border-gray-300 py-6 mb-10">
+              {dog.photo_url && (
+                <div className="flex justify-center mb-6">
+                  <div className="w-28 h-28 rounded-full border-2 border-[#003675] overflow-hidden">
+                    <img src={dog.photo_url} alt={dog.name} className="w-full h-full object-cover" />
+                  </div>
+                </div>
+              )}
+
+              <div className="max-w-md mx-auto space-y-4 text-left text-sm border-y border-gray-300 py-6 mb-8">
                 <div className="flex justify-between">
                   <span className="text-gray-500">이름</span>
                   <span className="font-bold text-lg">{dog.name}</span>
@@ -341,95 +370,14 @@ function CertificateContent() {
 
               <p className="text-base leading-loose text-gray-800">
                 위 반려견은 소중한 가족으로 세상에 태어나<br />
-                반려동물 가상 행정포털에 정식 등록되었음을<br />
+                반려동물 행정포털에 정식 등록되었음을<br />
                 따뜻한 마음을 담아 확인합니다.
               </p>
             </div>
           )}
-        </div>
 
-       {/* 공통 하단 직인 & 비공식 고지 */}
-        <div className="mt-12 pt-6 border-t border-gray-300">
-          <div className="flex items-center justify-center gap-5 mb-6">
-            <div className="text-center">
-              <p className="text-sm font-semibold mb-1">{issuedDate}</p>
-              <p className="text-xl font-bold tracking-[0.15em]">
-                반려동물 행정포털장 <span className="ml-2 tracking-[0.35em]">정현조</span>
-              </p>
-            </div>
-            {/* 정통 관인 스타일 정사각형 도장 (SVG) */}
-            <div className="w-[72px] h-[72px] shrink-0 rotate-[-3deg] opacity-90">
-              <svg viewBox="0 0 100 100" className="w-full h-full">
-                {/* 바깥 굵은 테두리 */}
-                <rect
-                  x="4"
-                  y="4"
-                  width="92"
-                  height="92"
-                  rx="6"
-                  fill="none"
-                  stroke="#c81e1e"
-                  strokeWidth="6"
-                />
-                {/* 안쪽 얇은 테두리 */}
-                <rect
-                  x="11"
-                  y="11"
-                  width="78"
-                  height="78"
-                  rx="3"
-                  fill="none"
-                  stroke="#c81e1e"
-                  strokeWidth="1.5"
-                />
-                {/* 한자 직인 (정현조 지인 / 印) */}
-                <text
-                  x="50"
-                  y="46"
-                  textAnchor="middle"
-                  fill="#c81e1e"
-                  fontSize="24"
-                  fontWeight="900"
-                  fontFamily="'Noto Serif KR', 'Batang', 'MingLiU', serif"
-                  letterSpacing="2"
-                >
-                  行政
-                </text>
-                <text
-                  x="50"
-                  y="78"
-                  textAnchor="middle"
-                  fill="#c81e1e"
-                  fontSize="28"
-                  fontWeight="900"
-                  fontFamily="'Noto Serif KR', 'Batang', 'MingLiU', serif"
-                  letterSpacing="2"
-                >
-                  之印
-                </text>
-              </svg>
-            </div>
-          </div>
-
-          <p className="text-center text-[11px] text-gray-500">
-            ※ 본 문서는 반려가족 커뮤니티 및 기념용 포털에서 발급된 비공식 문서이며, 어떠한 법적·행정적 효력도 없습니다.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function CertificatePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#f5f7fa] flex items-center justify-center text-gray-500 text-sm">
-          증명서를 준비하는 중입니다...
-        </div>
-      }
-    >
-      <CertificateContent />
-    </Suspense>
-  );
-}
+          {/* 4. 별빛언덕 영구보존 확인서 (memorial 상태일 때만) */}
+          {docType === 'memorial' && (
+            <div className="border-4 border-double border-slate-700 p-8 md:p-10 text-center bg-slate-50/60">
+              <p className="text-xs font-bold tracking-[0.3em] text-slate-600 mb-2">
+                STARLIGHT HILL MEMORIAL
