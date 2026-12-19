@@ -118,13 +118,21 @@ function DogDetailContent() {
       </header>
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-6">
-        <div className="flex items-center justify-between">
+       <div className="flex items-center justify-between">
           <Link href="/dogs" className="text-sm text-[#003675] hover:underline font-medium">
             ← 목록으로 돌아가기
           </Link>
-          <span className="text-xs font-mono bg-blue-50 text-[#003675] px-2.5 py-1 rounded font-bold">
-            {dog.id}
-          </span>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/dogs/${dog.id}/edit`}
+              className="text-xs font-semibold bg-white border border-gray-300 hover:border-[#003675] text-gray-700 hover:text-[#003675] px-3 py-1.5 rounded-lg transition"
+            >
+              정보 수정
+            </Link>
+            <span className="text-xs font-mono bg-blue-50 text-[#003675] px-2.5 py-1 rounded font-bold">
+              {dog.id}
+            </span>
+          </div>
         </div>
 
         <section className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 shadow-sm">
