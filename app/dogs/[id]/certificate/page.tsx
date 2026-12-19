@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
+import { toPng } from 'html-to-image';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { calculateAge } from '@/lib/age';
@@ -30,6 +31,8 @@ function CertificateContent() {
   const params = useParams();
   const id = params?.id as string;
 
+ const certRef = useRef<HTMLDivElement>(null);
+  const [savingImg, setSavingImg] = useState(false);
   const [docType, setDocType] = useState<DocType>('resident');
   const [dog, setDog] = useState<Dog | null>(null);
   const [father, setFather] = useState<Dog | null>(null);
@@ -82,6 +85,27 @@ function CertificateContent() {
     fetchData();
   }, [id]);
 
+  // 증명서 영역을 고화질 PNG 이미지로 저장
+  const handleSaveImage = async () => {
+    if (!certRef.current || !dog || savingImg) return;
+    setSavingImg(true);
+    try {
+      const dataUrl = await toPng(certRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: '#ffffff',
+      });
+      const link = document.createElement('a');
+      link.download = `${dog.name}_${docType}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      alert('이미지 저장 중 오류가 발생했습니다. 외부 사진 CORS 문제일 수 있습니다.');
+    } finally {
+      setSavingImg(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#f5f7fa] flex items-center justify-center text-gray-500 text-sm">
@@ -108,12 +132,21 @@ function CertificateContent() {
           <Link href={`/dogs/${dog.id}`} className="text-sm font-medium hover:underline">
             ← {dog.name} 상세 페이지로
           </Link>
-          <button
-            onClick={() => window.print()}
-            className="bg-white text-[#003675] hover:bg-blue-50 font-bold text-sm px-4 py-2 rounded-lg transition cursor-pointer"
-          >
-            인쇄 / PDF 저장
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSaveImage}
+              disabled={savingImg}
+              className="bg-amber-400 text-[#002857] hover:bg-amber-300 font-bold text-sm px-4 py-2 rounded-lg transition cursor-pointer disabled:opacity-60"
+            >
+              {savingImg ? '저장 중...' : '이미지(PNG) 저장'}
+            </button>
+            <button
+              onClick={() => window.print()}
+              className="bg-white text-[#003675] hover:bg-blue-50 font-bold text-sm px-4 py-2 rounded-lg transition cursor-pointer"
+            >
+              인쇄 / PDF 저장
+            </button>
+          </div>
         </div>
       </div>
 
@@ -162,8 +195,10 @@ function CertificateContent() {
         )}
       </div>
 
-      <div className="max-w-[210mm] min-h-[270mm] mx-auto bg-white shadow-lg border border-gray-300 p-10 md:p-14 flex flex-col justify-between print:shadow-none print:border-0 print:p-8 print:m-0">
-        <div>
+      <div
+        ref={certRef}
+        className="max-w-[210mm] min-h-[270mm] mx-auto bg-white shadow-lg border border-gray-300 p-10 md:p-14 flex flex-col justify-between print:shadow-none print:border-0 print:p-8 print:m-0"
+      >        <div>
           <div className="flex items-start justify-between border-b-2 border-black pb-4 mb-8">
             <div className="text-xs text-gray-600 space-y-0.5">
               <p>발급번호: {dog.id}-{today.getFullYear()}</p>
