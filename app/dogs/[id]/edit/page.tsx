@@ -43,6 +43,14 @@ function EditDogContent() {
 
     async function loadData() {
       setLoading(true);
+
+      const { data: authData } = await supabase.auth.getUser();
+      if (!authData.user) {
+        alert('로그인이 필요한 기능입니다.');
+        router.replace(`/login?next=${encodeURIComponent(`/dogs/${id}/edit`)}`);
+        return;
+      }
+
       const [{ data: currentDog, error }, { data: allDogs }] = await Promise.all([
         supabase.from('dogs').select('*').eq('id', id).single(),
         supabase.from('dogs').select('id, name, breed').neq('id', id).order('created_at', { ascending: false }),
@@ -53,6 +61,12 @@ function EditDogContent() {
       if (error || !currentDog) {
         alert('해당 강아지 정보를 불러올 수 없습니다.');
         router.push('/dogs');
+        return;
+      }
+
+      if (currentDog.user_id && currentDog.user_id !== authData.user.id) {
+        alert('본인이 등록한 강아지만 수정할 수 있습니다.');
+        router.replace(`/dogs/${id}`);
         return;
       }
 
