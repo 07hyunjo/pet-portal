@@ -13,7 +13,18 @@ interface DogOption {
 
 export default function RegisterPage() {
   const router = useRouter();
+  const [userId, setUserId] = useState<string | null>(null);
   const [existingDogs, setExistingDogs] = useState<DogOption[]>([]);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) {
+        router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      } else {
+        setUserId(data.user.id);
+      }
+    });
+  }, [router]);
   const [saving, setSaving] = useState(false);
   const [ocrLoading, setOcrLoading] = useState(false);
 
@@ -133,8 +144,9 @@ export default function RegisterPage() {
 
       const newId = `DOG-${Math.floor(100000 + Math.random() * 900000)}`;
 
-      const { error } = await supabase.from('dogs').insert({
+     const { error } = await supabase.from('dogs').insert({
         id: newId,
+        user_id: userId,
         gov_reg_no: form.gov_reg_no.trim() || null,
         name: form.name.trim(),
         breed: form.breed.trim(),
