@@ -31,6 +31,8 @@ function DogDetailContent() {
   const [father, setFather] = useState<Dog | null>(null);
   const [mother, setMother] = useState<Dog | null>(null);
   const [children, setChildren] = useState<Dog[]>([]);
+  const [siblings, setSiblings] = useState<Dog[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -70,18 +72,52 @@ function DogDetailContent() {
         if (data) setMother(data);
       }
 
-      const { data: kids } = await supabase
+     const { data: kids } = await supabase
         .from('dogs')
         .select('*')
         .or(`father_id.eq.${currentDog.id},mother_id.eq.${currentDog.id}`)
         .order('birth_date', { ascending: true });
       if (kids) setChildren(kids);
 
+      // 같은 부견(father_id) 또는 모견(mother_id)을 가진 형제·자매 자동 매칭
+      const parentConditions: string[] = [];
+      if (currentDog.father_id) parentConditions.push(`father_id.eq.${currentDog.father_id}`);
+      if (currentDog.mother_id) parentConditions.push(`mother_id.eq.${currentDog.mother_id}`);
+
+      if (parentConditions.length > 0) {
+        const { data: sibs } = await supabase
+          .from('dogs')
+          .select('*')
+          .or(parentConditions.join(','))
+          .neq('id', currentDog.id)
+          .order('birth_date', { ascending: true });
+        if (sibs) setSiblings(sibs);
+      } else {
+        setSiblings([]);
+      }
+
       setLoading(false);
     }
 
     fetchFamily();
   }, [id]);
+
+  // 카톡 공유용 가족 초대 링크 복사 함수
+  const copyInviteLink = async (role: 'father' | 'mother') => {
+    if (!dog) return;
+    const baseUrl = window.location.origin;
+    const inviteUrl = `${baseUrl}/register?${role}=${dog.id}`;
+    const roleLabel = role === 'father' ? '부견(아빠)' : '모견(엄마)';
+    const message = `[반려동물 행정포털] ${dog.name}(${dog.id})의 자녀 출생신고 초대장\n아래 링크로 등록하면 ${roleLabel}가 자동으로 연결됩니다!\n${inviteUrl}`;
+
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(role);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      alert(`복사에 실패했습니다. 아래 주소를 직접 복사해 주세요:\n${inviteUrl}`);
+    }
+  };
 
   if (loading) {
     return (
@@ -266,6 +302,52 @@ function DogDetailContent() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* 형제·자매 자동 매칭 */}
+          <div className="mt-8 pt-6 border-t border-gray-100">
+            <p className="text-xs font-semibold text-gray-500 mb-3 text-center">
+              형제·자매 ({siblings.length}마리)
+            </p>
+            {siblings.length === 0 ? (
+              <p className="text-center text-xs text-gray-400 py-2">
+                같은 부모로 등록된 형제·자매가 아직 없습니다.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+                {siblings.map((sib) => (
+                  <Link
+                    key={sib.id}
+                    href={`/dogs/${sib.id}`}
+                    className="border border-gray-200 hover:border-[#003675] rounded-lg p-3 text-center transition bg-white"
+                  >
+                    <p className="font-bold text-sm">{sib.name}</p>
+                    <p className="text-[11px] text-gray-500">{sib.breed}</p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 가족 초대 / 족보 인증 링크 공유 */}
+          <div className="mt-8 pt-6 border-t border-gray-100 bg-blue-50/50 rounded-xl p-5 text-center">
+            <p className="text-sm font-bold text-[#003675] mb-1">
+              우리 애 족보 초대장 보내기 (카톡 공유)
+            </p>
+            <p className="text-xs text-gray-600 mb-4">
+              지인이나 브리더에게 아래 링크를 보내면 {dog.name}이(가) 부모로 자동 선택된 상태로 출생신고가 열립니다.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => copyInviteLink(dog.gender === '암컷' ? 'mother' : 'father')}
+                className="bg-[#003675] hover:bg-[#002857] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition cursor-pointer"
+              >
+                {copied
+                  ? '초대 링크가 복사되었습니다!'
+                  : `${dog.name}을(를) ${dog.gender === '암컷' ? '모견' : '부견'}으로 연결하는 링크 복사`}
+              </button>
+            </div>
           </div>
         </section>
       </main>

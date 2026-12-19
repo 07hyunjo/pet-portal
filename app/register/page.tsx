@@ -33,15 +33,29 @@ export default function RegisterPage() {
   });
 
   // 기존 등록된 강아지 목록 불러오기 (부모견 선택용)
-  useEffect(() => {
+ useEffect(() => {
     async function fetchDogs() {
       const { data } = await supabase
         .from('dogs')
-        .select('id, name, breed, gender')
+        .select('id, name, breed')
         .order('created_at', { ascending: false });
       if (data) setExistingDogs(data);
     }
     fetchDogs();
+  }, []);
+
+  // 초대 링크(?father=DOG-... 또는 ?mother=DOG-...)로 접속 시 부모 자동 선택
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fatherParam = params.get('father');
+    const motherParam = params.get('mother');
+    if (fatherParam || motherParam) {
+      setForm((prev) => ({
+        ...prev,
+        ...(fatherParam ? { father_id: fatherParam } : {}),
+        ...(motherParam ? { mother_id: motherParam } : {}),
+      }));
+    }
   }, []);
 
   // 동물등록증 사진 업로드 -> OCR 자동입력 처리
