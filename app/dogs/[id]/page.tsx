@@ -35,6 +35,8 @@ function DogDetailContent() {
   const [children, setChildren] = useState<Dog[]>([]);
   const [siblings, setSiblings] = useState<Dog[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
+  const [preordered, setPreordered] = useState(false);
+  const [preorderLoading, setPreorderLoading] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -121,6 +123,26 @@ function DogDetailContent() {
       setTimeout(() => setCopied(null), 2000);
     } catch {
       alert(`복사에 실패했습니다. 아래 주소를 직접 복사해 주세요:\n${inviteUrl}`);
+    }
+  };
+
+  // 실물 주민등록증 사전등록 수요체크 클릭 기록
+  const handlePreorderClick = async () => {
+    if (!dog || preordered || preorderLoading) return;
+    setPreorderLoading(true);
+    try {
+      const { error } = await supabase
+        .from('card_preorders')
+        .insert({ dog_id: dog.id });
+
+      if (error) {
+        alert('요청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      } else {
+        setPreordered(true);
+        alert('사전등록 신청(수요조사)이 접수되었습니다!\n실물 주민등록증 출시 시 정식 안내드리겠습니다.');
+      }
+    } finally {
+      setPreorderLoading(false);
     }
   };
 
@@ -363,6 +385,31 @@ function DogDetailContent() {
                   : `${dog.name}을(를) ${dog.gender === '암컷' ? '모견' : '부견'}으로 연결하는 링크 복사`}
               </button>
             </div>
+          </div>
+          {/* 실물 주민등록증 사전등록 신청 (수요체크용) */}
+          <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-5 text-center">
+            <p className="text-sm font-bold text-amber-900 mb-1">
+              실물 반려견 주민등록증 (출시 예정)
+            </p>
+            <p className="text-xs text-amber-800/80 mb-4">
+              카드 제작 및 결제 시스템 준비 중입니다. 관심이 있으시면 사전등록 버튼을 눌러주세요!
+            </p>
+            <button
+              type="button"
+              onClick={handlePreorderClick}
+              disabled={preordered || preorderLoading}
+              className={`text-xs font-bold px-5 py-2.5 rounded-lg transition cursor-pointer ${
+                preordered
+                  ? 'bg-gray-300 text-gray-600 cursor-default'
+                  : 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm'
+              }`}
+            >
+              {preorderLoading
+                ? '접수 중...'
+                : preordered
+                ? '사전등록 신청 완료!'
+                : '실물 주민등록증 사전등록 신청'}
+            </button>
           </div>
         </section>
       </main>
