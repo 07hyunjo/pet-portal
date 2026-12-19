@@ -118,11 +118,11 @@ function DogDetailContent() {
       </header>
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-6">
-       <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link href="/dogs" className="text-sm text-[#003675] hover:underline font-medium">
             ← 목록으로 돌아가기
           </Link>
-         <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <Link
               href={`/dogs/${dog.id}/certificate`}
               className="text-xs font-semibold bg-[#003675] hover:bg-[#002857] text-white px-3 py-1.5 rounded-lg transition"
