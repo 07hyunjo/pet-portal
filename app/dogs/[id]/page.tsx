@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -22,7 +22,7 @@ interface Dog {
   created_at: string;
 }
 
-export default function DogDetailPage() {
+function DogDetailContent() {
   const params = useParams();
   const id = params?.id as string;
 
@@ -37,7 +37,6 @@ export default function DogDetailPage() {
 
     async function fetchFamily() {
       setLoading(true);
-      // 1. 본인 정보 조회
       const { data: currentDog, error } = await supabase
         .from('dogs')
         .select('*')
@@ -52,7 +51,6 @@ export default function DogDetailPage() {
 
       setDog(currentDog);
 
-      // 2. 부견(father_id) 조회
       if (currentDog.father_id) {
         const { data } = await supabase
           .from('dogs')
@@ -62,7 +60,6 @@ export default function DogDetailPage() {
         if (data) setFather(data);
       }
 
-      // 3. 모견(mother_id) 조회
       if (currentDog.mother_id) {
         const { data } = await supabase
           .from('dogs')
@@ -72,7 +69,6 @@ export default function DogDetailPage() {
         if (data) setMother(data);
       }
 
-      // 4. 자녀(이 강아지가 부견 또는 모견인 강아지들) 조회
       const { data: kids } = await supabase
         .from('dogs')
         .select('*')
@@ -130,7 +126,6 @@ export default function DogDetailPage() {
           </span>
         </div>
 
-        {/* 기본 주민등록 정보 카드 */}
         <section className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-gray-100">
             <div>
@@ -174,15 +169,12 @@ export default function DogDetailPage() {
           </div>
         </section>
 
-        {/* 가계도 (족보 트리) */}
         <section className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 shadow-sm">
           <h2 className="text-lg font-bold text-[#003675] mb-6">가족관계 (족보 가계도)</h2>
 
-          {/* 부모 세대 */}
           <div className="mb-6">
             <p className="text-xs font-semibold text-gray-500 mb-3 text-center">부모 세대</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
-              {/* 부견 */}
               {father ? (
                 <Link
                   href={`/dogs/${father.id}`}
@@ -201,7 +193,6 @@ export default function DogDetailPage() {
                 </div>
               )}
 
-              {/* 모견 */}
               {mother ? (
                 <Link
                   href={`/dogs/${mother.id}`}
@@ -226,7 +217,6 @@ export default function DogDetailPage() {
             <div className="w-0.5 h-6 bg-gray-300"></div>
           </div>
 
-          {/* 본인 */}
           <div className="max-w-xs mx-auto border-2 border-[#003675] bg-[#003675]/5 rounded-lg p-4 text-center">
             <span className="text-[11px] font-bold text-[#003675]">본인</span>
             <p className="font-bold text-xl mt-0.5">{dog.name}</p>
@@ -237,7 +227,6 @@ export default function DogDetailPage() {
             <div className="w-0.5 h-6 bg-gray-300"></div>
           </div>
 
-          {/* 자녀 세대 */}
           <div>
             <p className="text-xs font-semibold text-gray-500 mb-3 text-center">
               자녀 ({children.length}마리)
@@ -270,5 +259,19 @@ export default function DogDetailPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function DogDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#f5f7fa] flex items-center justify-center text-gray-500 text-sm">
+          정보를 불러오는 중입니다...
+        </div>
+      }
+    >
+      <DogDetailContent />
+    </Suspense>
   );
 }
