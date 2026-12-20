@@ -187,6 +187,24 @@ function DogDetailContent() {
             ← 목록으로 돌아가기
           </Link>
           <div className="flex items-center gap-2">
+            {dog.status === 'memorial' && (
+              <a
+                href={`${process.env.NEXT_PUBLIC_STARLIGHT_HILL_URL || 'http://localhost:5173'}/?${new URLSearchParams({
+                  id: dog.id,
+                  name: dog.name,
+                  breed: dog.breed,
+                  epitaph: dog.birth_date
+                    ? `${dog.birth_date} 출생 · 영원한 별 ${dog.name}`
+                    : `영원히 기억할 소중한 가족, ${dog.name}`,
+                  ...(dog.photo_url ? { photo: dog.photo_url } : {}),
+                }).toString()}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-amber-300 px-3 py-1.5 rounded-lg transition"
+              >
+                별빛언덕 3D 가기
+              </a>
+            )}
             <Link
               href={`/dogs/${dog.id}/certificate`}
               className="text-xs font-semibold bg-[#003675] hover:bg-[#002857] text-white px-3 py-1.5 rounded-lg transition"
